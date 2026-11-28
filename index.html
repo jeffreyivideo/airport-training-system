@@ -30,17 +30,14 @@
             border-radius: 12px; 
             box-shadow: 0 8px 24px rgba(0,0,0,0.15); 
         }
-        
-        /* 👇 終極修正標題折行：進一步縮小字體與字距，保證手機上一行顯示 */
-        /* 👇 放大字體並增加行距，讓兩行字看起來更舒適 */
         .main-title {
             font-weight: bold; 
             color: #2c3e50;
-            font-size: 1.6rem; /* 放大手機版字體 */
-            line-height: 1.4;  /* 增加上下行距 */
+            font-size: 1.6rem;
+            line-height: 1.4;
         }
         @media (min-width: 576px) {
-            .main-title { font-size: 2.2rem; } /* 放大電腦版字體 */
+            .main-title { font-size: 2.2rem; }
         }
         
         .form-label { font-weight: 600; color: #34495e; }
@@ -48,96 +45,162 @@
         
         .list-group-item input[type="radio"] { margin-top: 0.35rem; transform: scale(1.2); }
         .list-group-item:has(input[type="radio"]:checked) { background-color: #f0f7ff; border-color: #0d6efd; }
+
+        /* === 頁籤切換與急救回訓模組樣式 === */
+        .sys-tabs { display: flex; gap: 10px; margin: 15px 0 20px 0; border-bottom: 2px solid #eee; padding-bottom: 12px; }
+        .sys-tab-btn { flex: 1; padding: 10px 8px; border: 1px solid #0056b3; background: #fff; color: #0056b3; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .sys-tab-btn.active { background: #0056b3; color: #fff; box-shadow: 0 3px 8px rgba(0,86,179,0.25); }
+        .sys-tab-content { display: none; }
+        .sys-tab-content.active { display: block; }
+
+        .fa-banner { background: #e8f4fd; border-left: 4px solid #0056b3; padding: 12px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; line-height: 1.6; color: #2c3e50; }
+        .fa-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+        .fa-stat-box { background: #f8f9fa; padding: 10px 4px; border-radius: 8px; text-align: center; border-bottom: 3px solid #ccc; }
+        .fa-stat-num { font-size: 1.3em; font-weight: 700; }
+        .fa-stat-label { font-size: 0.75em; color: #666; }
+
+        .fa-filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+        .fa-filter-btn { padding: 6px 12px; border: 1px solid #ccc; background: #fff; border-radius: 16px; font-size: 13px; cursor: pointer; white-space: nowrap; color: #555; }
+        .fa-filter-btn.active { background: #0056b3; color: #fff; border-color: #0056b3; }
+
+        .fa-card { background: #fff; border: 1px solid #e9ecef; border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .fa-name { font-weight: 700; font-size: 15px; color: #222; }
+        .fa-badge { font-size: 12px; padding: 2px 6px; border-radius: 10px; background: #e9ecef; color: #495057; margin-left: 6px; font-weight: normal; }
+        .fa-status { font-size: 13px; margin-top: 4px; color: #666; }
+        .fa-actions { display: flex; gap: 6px; }
+        .fa-btn { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .fa-btn-yes { background: #e8f5e9; color: #28a745; border: 1px solid #28a745; }
+        .fa-btn-yes.selected { background: #28a745; color: #fff; }
+        .fa-btn-no { background: #fdecea; color: #dc3545; border: 1px solid #dc3545; }
+        .fa-btn-no.selected { background: #dc3545; color: #fff; }
+        .fa-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 14px; display: none; z-index: 9999; }
     </style>
   </head>
   <body>
     <div class="container">
       <img src="./logo.png" alt="公司Logo" class="logo-img" onerror="this.style.display='none'"> 
       
-      <!-- 👇 加入 <br> 讓標題分兩行顯示 -->
-      <h1 class="text-center mb-4 main-title">職業安全衛生教育訓練<br>報名系統</h1>
+      <h1 class="text-center mb-3 main-title">職業安全衛生教育訓練<br>報名系統</h1>
+
+      <!-- 1. 雙功能切換頁籤 -->
+      <div class="sys-tabs">
+        <button type="button" class="sys-tab-btn active" onclick="switchSysTab('register', this)">📝 職安課程報名</button>
+        <button type="button" class="sys-tab-btn" onclick="switchSysTab('firstaid', this)">🚑 1/18 急救回訓回覆</button>
+      </div>
       
-      <form id="registrationForm" onsubmit="handleFormSubmit(event)">
-        
-        <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">航廈 *</label>
-              <select name="terminal" class="form-select" required>
-                <option value="">請選擇</option>
-                <option value="第一航廈">第一航廈</option>
-                <option value="第二航廈">第二航廈</option>
-              </select>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">班別 *</label>
-              <select name="shift" class="form-select" required>
-                <option value="">請選擇</option>
-                <option value="早班">早班</option>
-                <option value="中班">中班</option>
-                <option value="夜班">夜班</option>
-              </select>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">姓名 *</label>
-              <input type="text" name="name" class="form-control" required>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">出生年月日 *</label>
-              <input type="date" name="dob" class="form-control" required>
-            </div>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">手機號碼 *</label>
-          <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="例如: 0912345678" required>
-        </div>
-
-        <div class="row">
-            <div class="col-md-4 mb-3">
-              <label class="form-label">學歷 *</label>
-              <select name="education" class="form-select" required>
-                <option value="">請選擇</option>
-                <option value="國中(含)以下">國中(含)以下</option>
-                <option value="高中/職">高中/職</option>
-                <option value="專科">專科</option>
-                <option value="大學">大學</option>
-                <option value="碩士(含)以上">碩士(含)以上</option>
-              </select>
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">畢業學校 *</label>
-              <input type="text" name="school" class="form-control" required>
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label">科系 / 主修 *</label>
-              <input type="text" name="major" class="form-control" required>
-            </div>
-        </div>
-
-        <div class="mb-4">
-          <label class="form-label">地址 *</label>
-          <input type="text" name="address" class="form-control" required>
-        </div>
-
-        <hr class="mb-4">
-
-        <div class="mb-4">
-          <label class="form-label d-block">選擇課程梯次 *</label>
-          <div id="courseSelect" class="list-group shadow-sm border" style="max-height: 400px; overflow-y: auto;">
-            <div class="list-group-item text-center text-muted py-4">課程資料自動載入中，請稍候...</div>
+      <!-- 2. 原本的報名表單區塊 -->
+      <div id="tab-register" class="sys-tab-content active">
+        <form id="registrationForm" onsubmit="handleFormSubmit(event)">
+          
+          <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">航廈 *</label>
+                <select name="terminal" class="form-select" required>
+                  <option value="">請選擇</option>
+                  <option value="第一航廈">第一航廈</option>
+                  <option value="第二航廈">第二航廈</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">班別 *</label>
+                <select name="shift" class="form-select" required>
+                  <option value="">請選擇</option>
+                  <option value="早班">早班</option>
+                  <option value="中班">中班</option>
+                  <option value="夜班">夜班</option>
+                </select>
+              </div>
           </div>
+
+          <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">姓名 *</label>
+                <input type="text" name="name" class="form-control" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">出生年月日 *</label>
+                <input type="date" name="dob" class="form-control" required>
+              </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">手機號碼 *</label>
+            <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="例如: 0912345678" required>
+          </div>
+
+          <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">學歷 *</label>
+                <select name="education" class="form-select" required>
+                  <option value="">請選擇</option>
+                  <option value="國中(含)以下">國中(含)以下</option>
+                  <option value="高中/職">高中/職</option>
+                  <option value="專科">專科</option>
+                  <option value="大學">大學</option>
+                  <option value="碩士(含)以上">碩士(含)以上</option>
+                </select>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">畢業學校 *</label>
+                <input type="text" name="school" class="form-control" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">科系 / 主修 *</label>
+                <input type="text" name="major" class="form-control" required>
+              </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">地址 *</label>
+            <input type="text" name="address" class="form-control" required>
+          </div>
+
+          <hr class="mb-4">
+
+          <div class="mb-4">
+            <label class="form-label d-block">選擇課程梯次 *</label>
+            <div id="courseSelect" class="list-group shadow-sm border" style="max-height: 400px; overflow-y: auto;">
+              <div class="list-group-item text-center text-muted py-4">課程資料自動載入中，請稍候...</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2" id="submitBtn">提交報名資料</button>
+        </form>
+        <div id="resultMsg" class="mt-3 text-center" style="display:none;"></div>
+      </div>
+
+      <!-- 3. 新增的 1/18 急救回訓專班回覆區塊 -->
+      <div id="tab-firstaid" class="sys-tab-content">
+        <div class="fa-banner">
+          <strong>🚑 急救人員回訓專班－參加意願調查</strong><br>
+          📅 日期：1/18 (一) ⏰ 時間：08:00 - 11:00<br>
+          請點選本人姓名右側按鈕回覆是否參加
         </div>
 
-        <button type="submit" class="btn btn-primary w-100 py-2" id="submitBtn">提交報名資料</button>
-      </form>
-      <div id="resultMsg" class="mt-3 text-center" style="display:none;"></div>
+        <div class="fa-stats">
+          <div class="fa-stat-box" style="border-color:#0056b3;"><div class="fa-stat-num" id="faTotal">-</div><div class="fa-stat-label">總人數</div></div>
+          <div class="fa-stat-box" style="border-color:#28a745;"><div class="fa-stat-num" style="color:#28a745;" id="faYes">-</div><div class="fa-stat-label">參加</div></div>
+          <div class="fa-stat-box" style="border-color:#dc3545;"><div class="fa-stat-num" style="color:#dc3545;" id="faNo">-</div><div class="fa-stat-label">不參加</div></div>
+          <div class="fa-stat-box" style="border-color:#ffc107;"><div class="fa-stat-num" style="color:#d39e00;" id="faPending">-</div><div class="fa-stat-label">未回覆</div></div>
+        </div>
+
+        <div class="fa-filters">
+          <button type="button" class="fa-filter-btn active" onclick="faSetFilter('全部', this)">全部</button>
+          <button type="button" class="fa-filter-btn" onclick="faSetFilter('一航', this)">一航</button>
+          <button type="button" class="fa-filter-btn" onclick="faSetFilter('二航', this)">二航</button>
+          <button type="button" class="fa-filter-btn" onclick="faSetFilter('手推車', this)">手推車</button>
+          <button type="button" class="fa-filter-btn" onclick="faSetFilter('總公司', this)">總公司</button>
+          <button type="button" class="fa-filter-btn" onclick="faSetFilter('未回覆', this)">⚠️ 未回覆</button>
+        </div>
+
+        <div id="faListContainer" style="text-align:center; padding:20px; color:#666;">切換至此頁籤時自動載入名單...</div>
+      </div>
     </div>
 
+    <div class="fa-toast" id="faToast"></div>
+
     <script>
-      // 🚨🚨🚨 嚴重警告：請務必將下一行的中文，替換成您的 Google Apps Script 網址！ 🚨🚨🚨
+      // === 1. 原本報名系統邏輯 (完全保留) ===
       const gasWebAppUrl = 'https://script.google.com/macros/s/AKfycbyNJSaDqOEBC0YicSYqyL6OpJcJTM21kh_6G8PhDsNDcG6t4Y6dSJi30mpZM7kHjwYw/exec'; 
 
       document.addEventListener('DOMContentLoaded', function() {
@@ -238,6 +301,128 @@
             submitBtn.disabled = false;
             submitBtn.innerText = '提交報名資料';
           });
+      }
+
+      // === 2. 急救回訓獨立模組 ===
+      // ⚠️ 請將下方替換成您「急救人員回訓回覆統計」試算表部署出來的 Apps Script 網址
+      const FIRST_AID_GAS_URL = 'https://script.google.com/macros/s/AKfycbyNJSaDqOEBC0YicSYqyL6OpJcJTM21kh_6G8PhDsNDcG6t4Y6dSJi30mpZM7kHjwYw/exec';
+      let faData = [];
+      let faFilter = '全部';
+      let faLoaded = false;
+
+      function switchSysTab(tabName, btn) {
+        document.querySelectorAll('.sys-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.sys-tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + tabName).classList.add('active');
+
+        if (tabName === 'firstaid' && !faLoaded) {
+          faLoadData();
+        }
+      }
+
+      function faShowToast(msg) {
+        const t = document.getElementById('faToast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 2500);
+      }
+
+      function faLoadData() {
+        document.getElementById('faListContainer').innerHTML = '載入名單中，請稍候...';
+        fetch(FIRST_AID_GAS_URL)
+          .then(r => r.json())
+          .then(res => {
+            if (res.success) {
+              faData = res.data;
+              faLoaded = true;
+              faRender();
+            } else {
+              document.getElementById('faListContainer').innerHTML = `<span style="color:red;">${res.error || '讀取失敗'}</span>`;
+            }
+          })
+          .catch(() => {
+            document.getElementById('faListContainer').innerHTML = '<span style="color:red;">連線失敗，請確認急救回訓 GAS 網址</span>';
+          });
+      }
+
+      function faSetFilter(filter, btn) {
+        faFilter = filter;
+        document.querySelectorAll('.fa-filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        faRender();
+      }
+
+      function faRender() {
+        const total = faData.length;
+        const yes = faData.filter(d => d.status === '參加').length;
+        const no = faData.filter(d => d.status === '不參加').length;
+        document.getElementById('faTotal').textContent = total;
+        document.getElementById('faYes').textContent = yes;
+        document.getElementById('faNo').textContent = no;
+        document.getElementById('faPending').textContent = total - yes - no;
+
+        const list = faData.filter(item => {
+          if (faFilter === '全部') return true;
+          if (faFilter === '未回覆') return item.status !== '參加' && item.status !== '不參加';
+          return item.unit === faFilter;
+        });
+
+        const container = document.getElementById('faListContainer');
+        if (list.length === 0) {
+          container.innerHTML = '<div style="padding:20px; color:#666;">此分類目前無人員</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(item => {
+          const isYes = item.status === '參加';
+          const isNo = item.status === '不參加';
+          let statusHtml = '<span style="color:#d39e00; font-weight:600;">尚未回覆</span>';
+          if (isYes) statusHtml = `<span style="color:#28a745; font-weight:700;">✔ 參加</span> (${item.time})`;
+          if (isNo) statusHtml = `<span style="color:#dc3545; font-weight:700;">✘ 不參加</span> ${item.reason ? '－ ' + item.reason : ''} (${item.time})`;
+
+          return `
+            <div class="fa-card">
+              <div style="text-align:left;">
+                <div class="fa-name">${item.id}. ${item.name}<span class="fa-badge">${item.unit}${item.unit !== item.shift ? '・' + item.shift : ''}</span></div>
+                <div class="fa-status">${statusHtml}</div>
+              </div>
+              <div class="fa-actions">
+                <button type="button" class="fa-btn fa-btn-yes ${isYes ? 'selected' : ''}" onclick="faSubmitReply(${item.id}, '${item.name}', '參加')">參加</button>
+                <button type="button" class="fa-btn fa-btn-no ${isNo ? 'selected' : ''}" onclick="faSubmitReply(${item.id}, '${item.name}', '不參加')">不參加</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function faSubmitReply(id, name, status) {
+        let reason = "";
+        if (status === '不參加') {
+          reason = prompt(`請輸入「${name}」不參加的原因（例如：休假、排班衝突）：`);
+          if (reason === null) return;
+        } else {
+          if (!confirm(`確認回覆「${name}」參加 1/18 急救人員回訓專班？`)) return;
+        }
+
+        faShowToast('正在儲存回覆...');
+        fetch(FIRST_AID_GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ id, status, reason })
+        })
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            const target = faData.find(d => d.id === id);
+            if (target) { target.status = status; target.reason = reason; target.time = res.time; }
+            faRender();
+            faShowToast(`✅ 已更新「${name}」為：${status}`);
+          } else {
+            faShowToast('❌ 儲存失敗：' + res.message);
+          }
+        })
+        .catch(() => faShowToast('❌ 網路錯誤，請稍後再試'));
       }
     </script>
   </body>

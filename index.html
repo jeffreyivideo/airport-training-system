@@ -303,9 +303,8 @@
           });
       }
 
-      // === 2. 急救回訓獨立模組 ===
-      // ⚠️ 請將下方替換成您「急救人員回訓回覆統計」試算表部署出來的 Apps Script 網址
-      const FIRST_AID_GAS_URL = 'https://script.google.com/macros/s/AKfycbyNJSaDqOEBC0YicSYqyL6OpJcJTM21kh_6G8PhDsNDcG6t4Y6dSJi30mpZM7kHjwYw/exec';
+      // === 2. 急救回訓獨立模組 (已修正對接合併版 Apps Script) ===
+      const FIRST_AID_GAS_URL = gasWebAppUrl;
       let faData = [];
       let faFilter = '全部';
       let faLoaded = false;
@@ -330,7 +329,8 @@
 
       function faLoadData() {
         document.getElementById('faListContainer').innerHTML = '載入名單中，請稍候...';
-        fetch(FIRST_AID_GAS_URL)
+        // ✅ 修正 1：加上 ?type=firstaid
+        fetch(FIRST_AID_GAS_URL + '?type=firstaid')
           .then(r => r.json())
           .then(res => {
             if (res.success) {
@@ -384,7 +384,8 @@
           return `
             <div class="fa-card">
               <div style="text-align:left;">
-                <div class="fa-name">${item.id}. ${item.name}<span class="fa-badge">${item.unit}${item.unit !== item.shift ? '・' + item.shift : ''}</span></div>
+                <!-- ✅ 修正 2：改用 item.no 顯示 1~29 編號 -->
+                <div class="fa-name">${item.no}. ${item.name}<span class="fa-badge">${item.unit}${item.unit !== item.shift ? '・' + item.shift : ''}</span></div>
                 <div class="fa-status">${statusHtml}</div>
               </div>
               <div class="fa-actions">
@@ -409,7 +410,8 @@
         fetch(FIRST_AID_GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ id, status, reason })
+          // ✅ 修正 3：加上 type: 'firstaid'
+          body: JSON.stringify({ type: 'firstaid', id, status, reason })
         })
         .then(r => r.json())
         .then(res => {
